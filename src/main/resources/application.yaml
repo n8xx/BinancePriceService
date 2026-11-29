@@ -24,5 +24,8 @@ binance:
     connect-timeout: PT5S
     read-timeout: PT10S
     poll-interval: ${BINANCE_POLL_INTERVAL:PT30S}
+  polling:
+    # false turns the scheduler off (used by tests so they never call the real Binance)
+    enabled: true
 
 

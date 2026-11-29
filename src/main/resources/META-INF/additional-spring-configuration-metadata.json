@@ -1,0 +1,8 @@
+{
+  "properties": [
+    {
+      "name": "binance.polling.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables or disables the scheduled polling of Binance API."
+  }
+] }
