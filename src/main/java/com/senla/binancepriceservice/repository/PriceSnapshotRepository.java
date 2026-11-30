@@ -21,7 +21,6 @@ public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Lo
     Page<PriceSnapshot> findBySymbolAndFetchedAtGreaterThanEqualAndFetchedAtLessThan(
             String symbol, Instant from, Instant to, Pageable pageable);
 
-public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Long> {}
     /**
      * All readings in {@code [from, to)} as lightweight points for the trend regression.
      * No ORDER BY: the regression does not depend on the order of the points.
@@ -51,4 +50,4 @@ public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Lo
     BigDecimal findAveragePrice(@Param("symbol") String symbol,
                                 @Param("from") Instant from,
                                 @Param("to") Instant to);
-
+}
