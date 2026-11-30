@@ -1,0 +1,9 @@
+# Only pom.xml, the Maven wrapper and src/ are needed to build the image
+target/
+.git/
+.github/
+.idea/
+*.iml
+.env
+*.docx
+*.md
