@@ -29,3 +29,7 @@ binance:
     enabled: true
 
 
+price:
+  trend:
+    # change of the regression line, in % of the mean price, up to which (inclusive) the trend is FLAT
+    flat-threshold-percent: ${TREND_FLAT_THRESHOLD_PERCENT:0.5}
