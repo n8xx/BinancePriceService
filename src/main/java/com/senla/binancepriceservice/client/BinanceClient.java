@@ -33,7 +33,11 @@ public class BinanceClient {
             throw new BinanceClientException("Binance returned HTTP %d for symbol %s: %s"
                     .formatted(e.getStatusCode().value(), symbol, e.getResponseBodyAsString()), e);
         } catch (RestClientException e) {
-            throw new BinanceClientException("Failed to call Binance for symbol " + symbol, e);
+            // the root cause says what actually went wrong (read timeout, unknown host, connection refused),
+            // so it goes into the message that the scheduler logs
+            Throwable cause = e.getMostSpecificCause();
+            throw new BinanceClientException("Failed to call Binance for symbol %s: %s: %s"
+                    .formatted(symbol, cause.getClass().getSimpleName(), cause.getMessage()), e);
         }
 
         if (response == null || response.price() == null || response.closeTime() <= 0) {

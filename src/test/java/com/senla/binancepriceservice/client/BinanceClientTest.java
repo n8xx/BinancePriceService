@@ -97,8 +97,24 @@ class BinanceClientTest {
                         {"mins":5,"price":"612.34567890","closeTime":1694061154503}
                         """).withFixedDelay(4000)));
 
+        // the logged message must say why the call failed, not only that it failed
         assertThatThrownBy(() -> binanceClient.getAveragePrice(SYMBOL))
-                .isInstanceOf(BinanceClientException.class);
+                .isInstanceOf(BinanceClientException.class)
+                .hasMessageContaining("SocketTimeoutException")
+                .hasMessageContaining("Read timed out");
+    }
+
+    @Test
+    void throwsWithReasonWhenBinanceIsUnreachable() {
+        BinanceProperties unreachable = new BinanceProperties(
+                "http://localhost:1", AVG_PRICE_PATH, SYMBOL,
+                Duration.ofSeconds(1), Duration.ofSeconds(2), Duration.ofSeconds(30));
+        RestClient restClient = new BinanceClientConfig().binanceRestClient(RestClient.builder(), unreachable);
+        BinanceClient client = new BinanceClient(unreachable, restClient);
+
+        assertThatThrownBy(() -> client.getAveragePrice(SYMBOL))
+                .isInstanceOf(BinanceClientException.class)
+                .hasMessageContaining("ConnectException");
     }
 
     @Test
