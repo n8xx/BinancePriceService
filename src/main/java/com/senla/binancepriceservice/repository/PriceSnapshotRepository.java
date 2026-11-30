@@ -50,4 +50,22 @@ public interface PriceSnapshotRepository extends JpaRepository<PriceSnapshot, Lo
     BigDecimal findAveragePrice(@Param("symbol") String symbol,
                                 @Param("from") Instant from,
                                 @Param("to") Instant to);
+
+    /**
+     * Saves a reading unless the same Binance reading ({@code symbol + binance_close_time}) is already stored.
+     * {@code ON CONFLICT DO NOTHING} is atomic in PostgreSQL, so it is safe even if two polls race, and unlike
+     * catching a constraint violation it does not fail the transaction or log an error.
+     *
+     * @return 1 if the row was inserted, 0 if it was a duplicate
+     */
+    @Modifying
+    @Query(value = """
+            INSERT INTO symbol_prices (symbol, price, binance_close_time, fetched_at)
+            VALUES (:symbol, :price, :closeTime, :fetchedAt)
+            ON CONFLICT (symbol, binance_close_time) DO NOTHING
+            """, nativeQuery = true)
+    int insertIfAbsent(@Param("symbol") String symbol,
+                       @Param("price") BigDecimal price,
+                       @Param("closeTime") long closeTime,
+                       @Param("fetchedAt") Instant fetchedAt);
 }

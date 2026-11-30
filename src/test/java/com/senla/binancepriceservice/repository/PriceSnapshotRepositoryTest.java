@@ -119,4 +119,38 @@ class PriceSnapshotRepositoryTest {
     assertThat(page.getTotalElements()).isEqualTo(3);
     assertThat(page.hasNext()).isTrue();
   }
+
+  @Test
+  void insertIfAbsentStoresNewReading() {
+    Instant fetchedAt = TO.plusSeconds(30);
+
+    int inserted =
+        repository.insertIfAbsent(SYMBOL, new BigDecimal("612.34567890"), 9_000L, fetchedAt);
+
+    assertThat(inserted).isEqualTo(1);
+    PriceSnapshot latest =
+        repository.findFirstBySymbolOrderByFetchedAtDescIdDesc(SYMBOL).orElseThrow();
+    assertThat(latest.getFetchedAt()).isEqualTo(fetchedAt);
+    assertThat(latest.getPrice()).isEqualByComparingTo("612.34567890");
+    assertThat(latest.getBinanceCloseTime()).isEqualTo(9_000L);
+  }
+
+  @Test
+  void insertIfAbsentSkipsSameBinanceReading() {
+    long before = repository.count();
+
+    assertThat(
+            repository.insertIfAbsent(SYMBOL, new BigDecimal("612.3"), 9_000L, TO.plusSeconds(30)))
+        .isEqualTo(1);
+    assertThat(
+            repository.insertIfAbsent(SYMBOL, new BigDecimal("612.3"), 9_000L, TO.plusSeconds(60)))
+        .isZero();
+    // the same closeTime for another symbol is a different reading
+    assertThat(
+            repository.insertIfAbsent(
+                OTHER_SYMBOL, new BigDecimal("50000"), 9_000L, TO.plusSeconds(60)))
+        .isEqualTo(1);
+
+    assertThat(repository.count()).isEqualTo(before + 2);
+  }
 }
